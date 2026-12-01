@@ -3093,6 +3093,11 @@ export const globalKnownRelations = [
     "relevant": false
   },
   {
+    "id": "RO:0019004",
+    "label": "immediately constitutively upstream of",
+    "relevant": false
+  },
+  {
     "id": "RO:0019501",
     "label": "confers susceptibility to condition",
     "relevant": false
