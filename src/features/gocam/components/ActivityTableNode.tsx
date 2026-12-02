@@ -98,7 +98,7 @@ const ActivityTableNode: React.FC<ActivityTableNodeProps> = ({
       targetType: getPrimaryRootType(e.target?.rootTypes ?? []) ?? '',
     }))
   // Most-specific-first: a complex carries both CC and complex root types; resolve
-  // to the complex so its `+` menu offers `has part`, not CC's `part of`.
+  // to the complex so its `+` menu offers its component relations, not CC's `part of`.
   const insertMenuItems = getInsertMenuItems(
     getPrimaryRootType(node.rootTypes) ?? '',
     usedEdges,

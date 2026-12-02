@@ -116,6 +116,14 @@ export const SHAPE_TERM_LABELS: Record<string, ShapeTermEntry> = {
     label: 'has part',
     definition: 'a core relation that holds between a whole and its part',
   },
+  'RO:0019005': {
+    id: 'RO:0019005',
+    label: 'has active component',
+  },
+  'RO:0019006': {
+    id: 'RO:0019006',
+    label: 'has accessory component',
+  },
   'BFO:0000066': {
     id: 'BFO:0000066',
     label: 'occurs in',
