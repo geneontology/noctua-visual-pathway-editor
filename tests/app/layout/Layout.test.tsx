@@ -290,6 +290,7 @@ describe('Layout announcements', () => {
       const { user } = await renderLayout()
 
       await user.click(within(strip()).getByRole('button', { name: 'View more' }))
+      await screen.findByRole('dialog')
 
       expect(await panel().findByText('Pinned body')).toBeInTheDocument()
     })
