@@ -481,12 +481,14 @@ describe('EntityRow — protein-complex (+) menu contents', () => {
     expect(screen.queryByTestId('icon-ellipsis')).toBeNull()
   })
 
-  it('shows the flat "has part" insert as a single menuitem (no Add Context wrapper)', () => {
+  it('shows the flat component inserts as direct menuitems (no Add Context wrapper)', () => {
     renderRow({ node: complexNode, relation: null })
-    // The dropdown should contain "has part" (the only entry in
-    // canInsertEntity[PROTEIN_CONTAINING_COMPLEX]) as a direct menuitem.
+    // The dropdown should contain the two component relations (the entries in
+    // canInsertEntity[PROTEIN_CONTAINING_COMPLEX]) as direct menuitems, and no "has part".
     const menu = dropdown()
-    expect(within(menu).getByText('has part')).toBeInTheDocument()
+    expect(within(menu).getByText('has active component')).toBeInTheDocument()
+    expect(within(menu).getByText('has accessory component')).toBeInTheDocument()
+    expect(within(menu).queryByText('has part')).toBeNull()
     // It should NOT be nested under an "Add Context" submenu header.
     expect(within(menu).queryByText('Add Context')).toBeNull()
   })

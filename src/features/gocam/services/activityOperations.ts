@@ -14,7 +14,7 @@ import type { Operation } from '../models/operations'
  * Find the gene product (molecular entity) label anywhere in the form tree.
  * Mirrors the old VPE `getNode(GoMolecularEntity)` lookup: the GP can sit
  * directly under `enabled by` (regular activity) or nested under a protein
- * complex via `has part`.
+ * complex via `has active component` or `has accessory component`.
  */
 function findGeneProductLabel(node: TermNode): string | undefined {
   if (node.category === RootTypes.MOLECULAR_ENTITY && node.term?.label) {

@@ -100,7 +100,7 @@ const EntityRow: React.FC<EntityRowProps> = ({
 
   // The enabled-by entity (gene product / chemical / protein-containing complex)
   // carries no evidence of its own — its row has no relation. Let its term box
-  // grow to fill the row. Children that carry a relation (has part, part of, …)
+  // grow to fill the row. Children that carry a relation (has active component, part of, …)
   // keep the fixed term width with their evidence columns beside it.
   const fillTerm = relation === null
 
