@@ -45,7 +45,16 @@ Pin to the same SHAs used elsewhere:
 `.github/dependabot.yml` updates only the `github-actions` ecosystem, weekly.
 
 **7. Triggers and runtime.**
-`pull_request` and `push` on `main` and `dev`. Node from `.nvmrc` (`24`) with npm caching. Workflow-level `permissions: contents: read`. A `concurrency` group per ref cancels superseded runs.
+`pull_request` (types `opened, synchronize, reopened, labeled, unlabeled`, so the `no-spec` label re-runs CI) and `push` on `main` and `dev`. Node from `.nvmrc` (`24`) with npm caching. Workflow-level `permissions: contents: read`. A `concurrency` group per ref cancels superseded runs.
+
+**8. OpenSpec gate on pull requests.**
+- A `changes` job (PRs only) runs `dorny/paths-filter` v4.0.3 (`ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d`) with two filters: `code: src/**` and `openspec-change: openspec/changes/**`.
+- An `openspec-change` job fails when `code` is true, `openspec-change` is false and the PR has no `no-spec` label.
+- Only `src/` counts as code, so test-only, CI-only and docs PRs never need the label.
+- Both jobs join `ci-passed`'s `needs`; on pushes they're skipped, which counts as fine.
+
+**9. OpenSpec validate in `checks`.**
+After `npm ci`, run `npx openspec validate --all --no-interactive` (OpenSpec is a devDependency), so a malformed change or spec fails CI.
 
 ## Risks / Trade-offs
 

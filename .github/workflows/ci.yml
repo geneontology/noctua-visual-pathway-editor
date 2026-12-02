@@ -10,6 +10,8 @@ name: CI
 on:
   pull_request:
     branches: [main, dev]
+    # labeled/unlabeled re-run CI when the `no-spec` label is added or removed.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main, dev]
 
@@ -21,6 +23,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      openspec-change: ${{ steps.filter.outputs.openspec-change }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'src/**'
+            openspec-change:
+              - 'openspec/changes/**'
+
+  # A pull request that changes app code must also touch an OpenSpec change, unless it has
+  # the `no-spec` label (typos, small fixes).
+  openspec-change:
+    name: openspec-change
+    needs: changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request has an OpenSpec change or the no-spec label
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          SPEC: ${{ needs.changes.outputs.openspec-change }}
+          NO_SPEC: ${{ contains(github.event.pull_request.labels.*.name, 'no-spec') }}
+        run: |
+          if [ "$CODE" != "true" ]; then
+            echo "No code in src/ changed."
+          elif [ "$SPEC" = "true" ]; then
+            echo "Code changed, and so did openspec/changes/."
+          elif [ "$NO_SPEC" = "true" ]; then
+            echo "Code changed without an OpenSpec change; allowed by the no-spec label."
+          else
+            echo "::error::This pull request changes code in src/ but not openspec/changes/. Propose the change with /opsx:propose, or add the no-spec label if it's a small fix."
+            exit 1
+          fi
+
   checks:
     name: checks
     runs-on: ubuntu-latest
@@ -32,6 +80,8 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - name: OpenSpec validate
+        run: npx openspec validate --all --no-interactive
       - name: Type-check
         run: npm run type-check
       - name: Lint
@@ -87,7 +137,7 @@ jobs:
 
   ci-passed:
     name: ci-passed
-    needs: [checks, secret-scan, dependency-review]
+    needs: [changes, openspec-change, checks, secret-scan, dependency-review]
     if: always()
     runs-on: ubuntu-latest
     steps:

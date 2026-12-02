@@ -18,7 +18,14 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Push the branch and open the PR into `main`. Verify that every job passes on the PR, and that `ci-passed` is green. If the build fails on missing `VITE_*` values, add placeholders in that step's `env` and re-run.
+- [x] 4.1 Push the branch and open the PR into `main`. Verify that every job passes on the PR, and that `ci-passed` is green. If the build fails on missing `VITE_*` values, add placeholders in that step's `env` and re-run.
+
+## 5. OpenSpec checks
+
+- [x] 5.1 Add the `changes` and `openspec-change` jobs and the `pull_request` types (design decisions 7 and 8), and add both jobs to `ci-passed`'s `needs`. Verify that the YAML parses.
+- [x] 5.2 Add the `openspec validate --all --no-interactive` step to `checks` (design decision 9). Verify that it passes locally.
+- [x] 5.3 Create the `no-spec` label in the repo. Verify with `gh label list`.
+- [ ] 5.4 Push to the PR. Verify that every job, including `openspec-change`, passes and `ci-passed` is green.
 
 ## Workflow follow-up
 

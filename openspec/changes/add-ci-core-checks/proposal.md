@@ -10,6 +10,8 @@ The repo has no CI, so a broken type-check, lint error, failing test, broken bui
 - **Checks job:** `npm ci`, then type-check, lint, the unit tests and a production build check.
 - **Secret scan job:** gitleaks scans the commits in the pull request, or the commits pushed, and fails on a detected secret. A `.gitleaks.toml` keeps gitleaks' default rules and allowlists only confirmed false positives.
 - **Dependency review job (pull requests only):** fails when the pull request adds or updates a dependency with a known vulnerability of moderate severity or higher, in runtime or dev dependencies.
+- **OpenSpec gate (pull requests only):** fails when a pull request changes app code under `src/` without touching `openspec/changes/`, unless it has the `no-spec` label (for small fixes). Adding or removing the label re-runs CI. A new `no-spec` label is created in the repo.
+- **OpenSpec validate:** the checks job runs `openspec validate --all`, so a broken change or spec file fails CI.
 - **`ci-passed` job:** sums up the other jobs, so branch protection only needs to require one check.
 - Actions are pinned to commit SHAs, and a `dependabot.yml` keeps those pins current (GitHub Actions only, not npm).
 - Pin Node 24 in `.nvmrc` and use it in CI.
