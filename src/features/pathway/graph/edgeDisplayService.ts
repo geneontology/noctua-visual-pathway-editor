@@ -21,7 +21,6 @@ const negativeRelations = new Set([
 const neutralRelations = new Set([
   Relations.CAUSALLY_UPSTREAM_OF,
   Relations.CAUSALLY_UPSTREAM_OF_OR_WITHIN,
-  Relations.CONSTITUTIVELY_UPSTREAM_OF,
   Relations.IMMEDIATELY_CONSTITUTIVELY_UPSTREAM_OF,
   Relations.PROVIDES_INPUT_FOR,
   Relations.REMOVES_INPUT_FOR,

@@ -81,7 +81,7 @@ export const definitions: Definitions = {
     },
     [ActivityRelationshipId.CONSTITUTIVELY_UPSTREAM]: {
       id: ActivityRelationshipId.CONSTITUTIVELY_UPSTREAM,
-      label: "Constitutively Upstream",
+      label: "Immediately Constitutively Upstream",
       description: "The upstream activity is normally present and required for the downstream activity.",
     },
     [ActivityRelationshipId.PROVIDES_INPUT_FOR]: {

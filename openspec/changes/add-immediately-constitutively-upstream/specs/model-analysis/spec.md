@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: No causal relations check
-The "No causal relations" check SHALL select every activity unit that has no causal relation to another activity unit. A causal relation is one of: causally upstream of (and its positive/negative effect and "or within" forms), constitutively upstream of, immediately constitutively upstream of, positively/negatively regulates, directly/indirectly positively/negatively regulates, provides input for, removes input for. Chemicals MUST NOT be selected.
+The "No causal relations" check SHALL select every activity unit that has no causal relation to another activity unit. A causal relation is one of: causally upstream of (and its positive/negative effect and "or within" forms), immediately constitutively upstream of, positively/negatively regulates, directly/indirectly positively/negatively regulates, provides input for, removes input for. Chemicals MUST NOT be selected.
 
 #### Scenario: Unit linked only to a chemical
 - **WHEN** activity units A and B each only have output chemical X and nothing else
@@ -20,4 +20,8 @@ The "No causal relations" check SHALL select every activity unit that has no cau
 
 #### Scenario: Non-causal relation between units
 - **WHEN** A and B are joined only by a relation outside the causal list, such as plain "regulates"
+- **THEN** both A and B are selected
+
+#### Scenario: Units joined only by the old constitutively upstream of
+- **WHEN** A is constitutively upstream of B (RO:0012009) and neither has any other relation
 - **THEN** both A and B are selected
