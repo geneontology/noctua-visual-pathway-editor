@@ -94,7 +94,7 @@ describe('activitiesWithoutCausalRelations', () => {
     ['provides input for', Relations.PROVIDES_INPUT_FOR],
     ['causally upstream of', Relations.CAUSALLY_UPSTREAM_OF],
     ['positively regulates', Relations.POSITIVELY_REGULATES],
-    ['constitutively upstream of', Relations.CONSTITUTIVELY_UPSTREAM_OF],
+    ['immediately constitutively upstream of', Relations.IMMEDIATELY_CONSTITUTIVELY_UPSTREAM_OF],
   ])('"%s" connects both ends', (_label, relation) => {
     const model = modelOf([unit('A'), unit('B')], [link(relation, mf('A'), mf('B'))])
 

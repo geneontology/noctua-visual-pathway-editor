@@ -46,7 +46,7 @@ export enum DirectnessId {
 }
 
 export enum RelationId {
-  CONSTITUTIVELY_UPSTREAM_OF = 'RO:0012009',
+  IMMEDIATELY_CONSTITUTIVELY_UPSTREAM_OF = 'RO:0019004',
   DIRECTLY_PROVIDES_INPUT = 'RO:0002413',
   REMOVES_INPUT_FOR = 'RO:0012010',
   CAUSALLY_UPSTREAM_OF_POSITIVE_EFFECT = 'RO:0002304',
@@ -81,7 +81,7 @@ export const definitions: Definitions = {
     },
     [ActivityRelationshipId.CONSTITUTIVELY_UPSTREAM]: {
       id: ActivityRelationshipId.CONSTITUTIVELY_UPSTREAM,
-      label: "Constitutively Upstream",
+      label: "Immediately Constitutively Upstream",
       description: "The upstream activity is normally present and required for the downstream activity.",
     },
     [ActivityRelationshipId.PROVIDES_INPUT_FOR]: {
@@ -146,7 +146,7 @@ export const definitions: Definitions = {
 
 export const decisionTree: DecisionTree = {
   [ActivityRelationshipId.CONSTITUTIVELY_UPSTREAM]: {
-    relation: RelationId.CONSTITUTIVELY_UPSTREAM_OF,
+    relation: RelationId.IMMEDIATELY_CONSTITUTIVELY_UPSTREAM_OF,
   },
   [ActivityRelationshipId.PROVIDES_INPUT_FOR]: {
     relation: RelationId.DIRECTLY_PROVIDES_INPUT,
