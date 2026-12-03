@@ -83,26 +83,23 @@ export const canInsertEntity: Record<string, InsertMenuItem[]> = {
 
   [RootTypes.PROTEIN_CONTAINING_COMPLEX]: [
     {
-      label: 'has part',
-      nodeLabel: '(Protein Complex) has part (GP)',
+      label: 'has active component',
+      nodeLabel: '(Protein Complex) has active component (GP)',
       rangeLabel: 'Gene Product',
       targetType: RootTypes.MOLECULAR_ENTITY,
-      predicate: predicate(Relations.HAS_PART),
+      predicate: predicate(Relations.HAS_ACTIVE_COMPONENT),
       showInMenu: true,
       weight: 3,
       cardinality: Cardinality.ONE_TO_MANY,
       displayGroup: DisplayGroup.GP,
     },
-    // A complex may also `has part` a nested complex. Not offered in the menu
-    // (insertion defaults to a gene product), but kept here so the edge is
-    // recognized as a valid part of the activity rather than flagged as a violation.
     {
-      label: 'has part',
-      nodeLabel: '(Protein Complex) has part (Protein Complex)',
-      rangeLabel: 'Protein Complex',
-      targetType: RootTypes.PROTEIN_CONTAINING_COMPLEX,
-      predicate: predicate(Relations.HAS_PART),
-      showInMenu: false,
+      label: 'has accessory component',
+      nodeLabel: '(Protein Complex) has accessory component (GP)',
+      rangeLabel: 'Gene Product',
+      targetType: RootTypes.MOLECULAR_ENTITY,
+      predicate: predicate(Relations.HAS_ACCESSORY_COMPONENT),
+      showInMenu: true,
       weight: 3,
       cardinality: Cardinality.ONE_TO_MANY,
       displayGroup: DisplayGroup.GP,
@@ -348,18 +345,25 @@ export function getInsertMenuItems(
   })
 }
 
+/** Relations from a protein complex to its member gene products. */
+const COMPLEX_PART_RELATIONS = new Set<string>([
+  Relations.HAS_ACTIVE_COMPONENT,
+  Relations.HAS_ACCESSORY_COMPONENT,
+])
+
 function isRecursiveInsertion(
   item: InsertMenuItem,
   reachedViaPredicateId: string | undefined
 ): boolean {
   if (
-    reachedViaPredicateId === Relations.HAS_PART &&
+    reachedViaPredicateId !== undefined &&
+    COMPLEX_PART_RELATIONS.has(reachedViaPredicateId) &&
     item.predicate.id === Relations.PART_OF &&
     item.targetType === RootTypes.PROTEIN_CONTAINING_COMPLEX
   ) return true
   if (
     reachedViaPredicateId === Relations.PART_OF &&
-    item.predicate.id === Relations.HAS_PART &&
+    COMPLEX_PART_RELATIONS.has(item.predicate.id) &&
     item.targetType === RootTypes.MOLECULAR_ENTITY
   ) return true
   return false

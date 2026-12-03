@@ -165,7 +165,7 @@ export const getNodeCategory = (id: string): (AnyCategory & NodeCategory) | unde
 // nest specific types under general ones: a protein-containing complex (GO:0032991)
 // is also a cellular component (GO:0005575), and a gene product (CHEBI:33695) is also
 // a chemical entity (CHEBI:24431). Resolve most-specific-first so a complex maps to
-// the complex shape (allows `has part`) rather than CC (`part of`), and a gene product
+// the complex shape (allows its component relations) rather than CC (`part of`), and a gene product
 // maps to GP rather than chemical.
 const CATEGORY_PRIORITY: string[] = [
   RootTypes.MOLECULAR_FUNCTION,

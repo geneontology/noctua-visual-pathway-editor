@@ -24,10 +24,10 @@ const edge = (id: string, source: GraphNode, target: GraphNode): Edge => ({
   evidence: [],
 })
 
-describe('extractActivities — protein-containing complex `has part`', () => {
+describe('extractActivities — protein-containing complex components', () => {
   // A complex (GO:0032991) is a GO descendant of cellular component (GO:0005575),
   // so Minerva tags it with BOTH root types. This regression test pins that the
-  // complex resolves to the complex shape — which allows `has part` — rather than
+  // complex resolves to the complex shape — which allows its component relations — rather than
   // to CC, which would filter the gene-product parts out of the activity.
   const mf = buildNode('GO:0003674', 'molecular_function', [RootTypes.MOLECULAR_FUNCTION])
   const complex = buildNode('GO:0017071', 'complex', [
@@ -46,8 +46,8 @@ describe('extractActivities — protein-containing complex `has part`', () => {
   const nodes = [mf, complex, gp1, gp2]
   const edges = [
     edge(Relations.ENABLED_BY, mf, complex),
-    edge(Relations.HAS_PART, complex, gp1),
-    edge(Relations.HAS_PART, complex, gp2),
+    edge(Relations.HAS_ACTIVE_COMPONENT, complex, gp1),
+    edge(Relations.HAS_ACCESSORY_COMPONENT, complex, gp2),
   ]
 
   it('collects the gene-product parts into the activity', () => {
@@ -61,13 +61,16 @@ describe('extractActivities — protein-containing complex `has part`', () => {
     expect(partUids).toContain(gp2.uid)
   })
 
-  it('keeps both `has part` edges in the activity', () => {
+  it('keeps both component edges in the activity', () => {
     const [activity] = extractActivities(nodes, edges)
-    const hasPartEdges = activity.edges.filter(e => e.id === Relations.HAS_PART)
+    const componentEdges = activity.edges.filter(
+      e =>
+        e.id === Relations.HAS_ACTIVE_COMPONENT || e.id === Relations.HAS_ACCESSORY_COMPONENT
+    )
 
-    expect(hasPartEdges).toHaveLength(2)
-    expect(hasPartEdges.every(e => e.sourceId === complex.uid)).toBe(true)
-    expect(hasPartEdges.map(e => e.targetId).sort()).toEqual([gp1.uid, gp2.uid].sort())
+    expect(componentEdges).toHaveLength(2)
+    expect(componentEdges.every(e => e.sourceId === complex.uid)).toBe(true)
+    expect(componentEdges.map(e => e.targetId).sort()).toEqual([gp1.uid, gp2.uid].sort())
   })
 })
 
@@ -122,8 +125,10 @@ describe('comment parsing (#231)', () => {
   })
 })
 
-describe('smallBaseline fixture — complex `has part` survives transform', () => {
+describe('smallBaseline fixture — complex `has part` is left out of the activity', () => {
   // smallBaseline: MF enabled_by complex (GO:0017071) has_part two gene products.
+  // `has part` is no longer a complex relation (#311), so those edges and parts
+  // stay out of the activity and count as validation errors instead.
   const complexActivity = smallBaselineModel.activities.find(a =>
     a.enabledBy?.rootTypes.includes(RootTypes.PROTEIN_CONTAINING_COMPLEX)
   )
@@ -136,15 +141,16 @@ describe('smallBaseline fixture — complex `has part` survives transform', () =
     )
   })
 
-  it('includes the `has part` edges and their gene-product part nodes', () => {
-    const hasPartEdges = complexActivity!.edges.filter(e => e.id === Relations.HAS_PART)
-    expect(hasPartEdges.length).toBeGreaterThanOrEqual(2)
+  it('leaves the `has part` edges and their gene-product part nodes out of the activity', () => {
+    const modelHasPartEdges = smallBaselineModel.edges.filter(
+      e => e.id === Relations.HAS_PART && e.sourceId === complexActivity!.enabledBy!.uid
+    )
+    expect(modelHasPartEdges.length).toBeGreaterThanOrEqual(2)
 
+    expect(complexActivity!.edges.some(e => e.id === Relations.HAS_PART)).toBe(false)
     const nodeUids = new Set(complexActivity!.nodes.map(n => n.uid))
-    for (const e of hasPartEdges) {
-      expect(e.sourceId).toBe(complexActivity!.enabledBy!.uid)
-      expect(nodeUids.has(e.targetId)).toBe(true)
-      expect(e.target.rootTypes).toContain(RootTypes.MOLECULAR_ENTITY)
+    for (const e of modelHasPartEdges) {
+      expect(nodeUids.has(e.targetId)).toBe(false)
     }
   })
 })

@@ -66,7 +66,7 @@ const proteinComplexActivity: TermDescriptor = {
         required: true,
         skipEvidenceCheck: true,
         // No default gene product — every part is added via the row's `+` menu, so all
-        // parts render with the same `(Protein Complex) has part (GP)` label instead of
+        // parts render with the same `(Protein Complex) has … component (GP)` labels instead of
         // the lone default part looking different from the rest. (#275)
         relations: [],
       },
@@ -149,7 +149,7 @@ function edgeToEvidenceForms(edge: Edge): EvidenceForm[] {
 
 function inferCategory(node: GraphNode): string {
   // Most-specific-first so a protein complex resolves to the complex category
-  // (offers `has part`) rather than CC, and its parts load in edit mode.
+  // (offers its component relations) rather than CC, and its parts load in edit mode.
   return getPrimaryRootType(node.rootTypes ?? []) ?? ''
 }
 
