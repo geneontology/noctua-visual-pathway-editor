@@ -121,14 +121,14 @@ describe('determineRelation — activity → activity', () => {
     ).toBe(RelationId.INDIRECTLY_NEGATIVELY_REGULATES)
   })
 
-  it('constitutively_upstream resolves at the top level (no direction needed)', () => {
+  it('constitutively_upstream resolves to immediately_constitutively_upstream_of at the top level (no direction needed)', () => {
     expect(
       determineRelation({
         sourceType: ActivityType.ACTIVITY,
         targetType: ActivityType.ACTIVITY,
         relationshipId: ActivityRelationshipId.CONSTITUTIVELY_UPSTREAM,
       })
-    ).toBe(RelationId.CONSTITUTIVELY_UPSTREAM_OF)
+    ).toBe(RelationId.IMMEDIATELY_CONSTITUTIVELY_UPSTREAM_OF)
   })
 
   it('provides_input_for resolves at the top level', () => {
@@ -279,8 +279,8 @@ describe('determineRelation — unsupported combinations', () => {
 })
 
 describe('reverseLookup', () => {
-  it('finds a top-level relation (constitutively_upstream_of)', () => {
-    const result = reverseLookup(RelationId.CONSTITUTIVELY_UPSTREAM_OF)
+  it('finds a top-level relation (immediately_constitutively_upstream_of)', () => {
+    const result = reverseLookup(RelationId.IMMEDIATELY_CONSTITUTIVELY_UPSTREAM_OF)
     expect(result).toEqual({
       relationshipId: ActivityRelationshipId.CONSTITUTIVELY_UPSTREAM,
       sourceType: ActivityType.ACTIVITY,

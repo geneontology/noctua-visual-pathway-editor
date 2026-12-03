@@ -8,7 +8,7 @@
       },
       "constitutivelyUpstream": {
         "id": "activityRelationship:constitutivelyUpstream",
-        "label": "Constitutively Upstream",
+        "label": "Immediately Constitutively Upstream",
         "description": "The upstream activity is normally present and required for the downstream activity."
       },
       "providesInputFor": {
