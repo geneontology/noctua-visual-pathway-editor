@@ -24,7 +24,7 @@ describe('getEdgeColor', () => {
   it('returns "grey" for neutral relations', () => {
     expect(getEdgeColor(Relations.CAUSALLY_UPSTREAM_OF)).toBe('grey')
     expect(getEdgeColor(Relations.CAUSALLY_UPSTREAM_OF_OR_WITHIN)).toBe('grey')
-    expect(getEdgeColor(Relations.CONSTITUTIVELY_UPSTREAM_OF)).toBe('grey')
+    expect(getEdgeColor(Relations.IMMEDIATELY_CONSTITUTIVELY_UPSTREAM_OF)).toBe('grey')
     expect(getEdgeColor(Relations.PROVIDES_INPUT_FOR)).toBe('grey')
     expect(getEdgeColor(Relations.REMOVES_INPUT_FOR)).toBe('grey')
   })
