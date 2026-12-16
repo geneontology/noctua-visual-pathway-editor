@@ -4,14 +4,15 @@ import type {
   ValidationError,
 } from '../models/formModels'
 import { referenceAllowedDBs, withFromAllowedDBs } from '../data/allowedDatabases'
+import { stripInvisible } from './databaseIdentifiers'
 
 /**
  * Validate reference format — must be in DB:accession format
  * where DB is one of the allowed reference databases (PMID, DOI, GO_REF).
  */
 const isValidReference = (ref: string): boolean => {
-  if (!ref?.trim()) return false
-  const trimmed = ref.trim()
+  const trimmed = stripInvisible(ref ?? '').trim()
+  if (!trimmed) return false
   const colonIdx = trimmed.indexOf(':')
   if (colonIdx === -1) return false
   const prefix = trimmed.slice(0, colonIdx)
@@ -27,7 +28,7 @@ const allowedWithFromLower = new Set(withFromAllowedDBs.map(db => db.toLowerCase
  * entry, or null when every entry is valid.
  */
 export const validateWithFrom = (input: string): string | null => {
-  for (const identifier of input.split(/[,|]/)) {
+  for (const identifier of stripInvisible(input).split(/[,|]/)) {
     const trimmed = identifier.trim()
     if (!trimmed) continue
     const colonIdx = trimmed.indexOf(':')
