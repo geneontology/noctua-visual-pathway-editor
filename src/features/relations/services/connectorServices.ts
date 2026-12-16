@@ -11,6 +11,7 @@ import {
   ExpressionType,
 } from '@/features/gocam/models/operations'
 import type { Operation } from '@/features/gocam/models/operations'
+import { formatReference, formatWithFrom } from '@/features/gocam/services/databaseIdentifiers'
 
 /**
  * `has_input` is rendered as a reverse arrow (molecule → activity, labeled "input of"),
@@ -94,11 +95,13 @@ export const buildConnectorOperations = (
     })
 
     const annotationValues: { key: AnnotationKey; value: string }[] = []
-    if (evidence.reference) {
-      annotationValues.push({ key: AnnotationKey.SOURCE, value: evidence.reference })
+    const reference = formatReference(evidence.reference ?? '')
+    if (reference) {
+      annotationValues.push({ key: AnnotationKey.SOURCE, value: reference })
     }
-    if (evidence.withFrom) {
-      annotationValues.push({ key: AnnotationKey.WITH, value: evidence.withFrom })
+    const withFrom = formatWithFrom(evidence.withFrom ?? '')
+    if (withFrom) {
+      annotationValues.push({ key: AnnotationKey.WITH, value: withFrom })
     }
     if (userContext?.orcid) {
       annotationValues.push({ key: AnnotationKey.CONTRIBUTOR, value: userContext.orcid })
