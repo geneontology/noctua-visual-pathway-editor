@@ -9,6 +9,7 @@ import {
   ExpressionType,
 } from '../models/operations'
 import type { Operation } from '../models/operations'
+import { formatReference, formatWithFrom } from './databaseIdentifiers'
 
 /**
  * Find the gene product (molecular entity) label anywhere in the form tree.
@@ -288,11 +289,13 @@ function addEvidenceOperations(
     })
 
     const annotationValues: { key: AnnotationKey; value: string }[] = []
-    if (evidence.reference) {
-      annotationValues.push({ key: AnnotationKey.SOURCE, value: evidence.reference })
+    const reference = formatReference(evidence.reference ?? '')
+    if (reference) {
+      annotationValues.push({ key: AnnotationKey.SOURCE, value: reference })
     }
-    if (evidence.withFrom) {
-      annotationValues.push({ key: AnnotationKey.WITH, value: evidence.withFrom })
+    const withFrom = formatWithFrom(evidence.withFrom ?? '')
+    if (withFrom) {
+      annotationValues.push({ key: AnnotationKey.WITH, value: withFrom })
     }
     if (userContext?.orcid) {
       annotationValues.push({ key: AnnotationKey.CONTRIBUTOR, value: userContext.orcid })
@@ -1186,7 +1189,12 @@ export const buildEditEvidenceAnnotationOperations = (
       operation: OperationType.ADD_ANNOTATION,
       arguments: {
         individual: evidenceUid,
-        values: [{ key, value: newValue }],
+        values: [
+          {
+            key,
+            value: key === AnnotationKey.WITH ? formatWithFrom(newValue) : formatReference(newValue),
+          },
+        ],
         'model-id': modelId,
       },
     },
